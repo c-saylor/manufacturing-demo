@@ -1,7 +1,18 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Manufacturing Demo</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Manufacturing Demo</h1>
 
-Welcome to your new app.
+<p>Spools wound this shift: @spoolCount</p>
+<button @onclick="WindSpool">Wind Spool</button>
+
+@code {
+    private int spoolCount = 0;
+
+    private void WindSpool()
+    {
+        spoolCount++;
+    }
+}
