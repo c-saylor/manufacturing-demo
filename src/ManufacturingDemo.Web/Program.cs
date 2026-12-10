@@ -1,6 +1,9 @@
 using ManufacturingDemo.Web.Components;
 using ManufacturingDemo.Web.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
+using ManufacturingDemo.Web.Api;
+using ManufacturingDemo.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +13,10 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddDbContextFactory<ManufacturingDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Manufacturing")));
+
+builder.Services.AddScoped<TelemetryIngestionService>();
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
@@ -28,5 +35,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+app.MapTelemetryApi();
 
 app.Run();
