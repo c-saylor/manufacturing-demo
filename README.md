@@ -1,5 +1,5 @@
 # Manufacturing Demo
-![build](https://github.com/c-saylor/manufacturing-demo/actions/workflows/build.yml/badge.svg)
+[![build](https://github.com/c-saylor/manufacturing-demo/actions/workflows/build.yaml/badge.svg)](https://github.com/c-saylor/manufacturing-demo/actions/workflows/build.yaml)
 
 A small manufacturing information system for a simulated fiberglass production line.
 Simulated equipment streams telemetry to a .NET API, which stores it in SQL and
