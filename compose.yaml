@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: manufacturing
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d manufacturing"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: src/ManufacturingDemo.Web/Dockerfile
+    environment:
+      ConnectionStrings__Manufacturing: "Host=db;Port=5432;Database=manufacturing;Username=postgres;Password=${POSTGRES_PASSWORD:-devpassword}"
+      Database__MigrateOnStartup: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  simulator:
+    build:
+      context: .
+      dockerfile: src/ManufacturingDemo.Simulator/Dockerfile
+    environment:
+      Simulator__ApiBaseUrl: "http://web:8080/"
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  pgdata:

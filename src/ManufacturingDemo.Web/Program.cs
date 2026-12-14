@@ -22,6 +22,13 @@ builder.Services.AddSingleton<LiveDataService>();
 
 var app = builder.Build();
 
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    var dbFactory = app.Services.GetRequiredService<IDbContextFactory<ManufacturingDbContext>>();
+    await using var db = await dbFactory.CreateDbContextAsync();
+    await db.Database.MigrateAsync();
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
