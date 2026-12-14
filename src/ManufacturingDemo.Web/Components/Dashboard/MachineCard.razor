@@ -1,0 +1,30 @@
+<div class="machine-card status-@Status.ToString().ToLowerInvariant()">
+    <div class="card-header">
+        <div>
+            <div class="code">@Code</div>
+            <div class="name">@Name</div>
+        </div>
+        <span class="badge">@Status</span>
+    </div>
+
+    @if (Metrics.Count == 0)
+    {
+        <p class="no-data">Waiting for data...</p>
+    }
+
+    @foreach (var metric in Metrics)
+    {
+        <div class="metric">
+            <div class="metric-label">@metric.Metric</div>
+            <div class="metric-value">@metric.Value.ToString("N1") <span class="unit">@metric.Unit</span></div>
+            <Sparkline Values="@metric.History" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public MachineStatus Status { get; set; }
+    [Parameter] public IReadOnlyList<MetricSnapshot> Metrics { get; set; } = [];
+}

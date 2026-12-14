@@ -1,18 +1,95 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@implements IDisposable
+@inject LiveDataService Live
+@inject IDbContextFactory<ManufacturingDbContext> DbFactory
 
-<PageTitle>Manufacturing Demo</PageTitle>
+<PageTitle>Line 1 Overview</PageTitle>
 
-<h1>Manufacturing Demo</h1>
+<h1>Line 1 Overview</h1>
+<p class="subtitle">Live · last update @lastUpdate.ToLocalTime().ToString("HH:mm:ss")</p>
 
-<p>Spools wound this shift: @spoolCount</p>
-<button @onclick="WindSpool">Wind Spool</button>
+<div class="machine-grid">
+    @foreach (var machine in machines)
+    {
+        <MachineCard Code="@machine.Code"
+                     Name="@machine.Name"
+                     Status="@machine.Status"
+                     Metrics="@Live.GetMetrics(machine.Code)" />
+    }
+</div>
+
+<h2>Recent downtime</h2>
+<table class="downtime">
+    <thead>
+        <tr><th>Machine</th><th>Started</th><th>Duration</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var d in downtime)
+        {
+            var ongoing = d.EndedAt is null;
+            <tr class="@(ongoing ? "open" : "")">
+                <td>@d.MachineCode</td>
+                <td>@d.StartedAt.ToLocalTime().ToString("MMM d, HH:mm:ss")</td>
+                <td>@FormatDuration((d.EndedAt ?? DateTimeOffset.UtcNow) - d.StartedAt)@(ongoing ? " (ongoing)" : "")</td>
+                <td>@(d.Reason ?? "—")</td>
+            </tr>
+        }
+    </tbody>
+</table>
 
 @code {
-    private int spoolCount = 0;
+    private List<MachineRow> machines = [];
+    private List<DowntimeRow> downtime = [];
+    private DateTimeOffset lastUpdate = DateTimeOffset.UtcNow;
 
-    private void WindSpool()
+    protected override async Task OnInitializedAsync()
     {
-        spoolCount++;
+        await LoadFromDatabaseAsync();
+        Live.ReadingsUpdated += OnReadingsUpdated;
+        Live.StatusChanged += OnStatusChanged;
     }
+
+    private async Task LoadFromDatabaseAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        machines = await db.Machines
+            .OrderBy(m => m.Id)
+            .Select(m => new MachineRow(m.Code, m.Name, m.Status))
+            .ToListAsync();
+
+        downtime = await db.DowntimeEvents
+            .OrderByDescending(d => d.StartedAt)
+            .Take(10)
+            .Select(d => new DowntimeRow(d.Machine.Code, d.StartedAt, d.EndedAt, d.Reason))
+            .ToListAsync();
+    }
+
+    private void OnReadingsUpdated()
+    {
+        lastUpdate = DateTimeOffset.UtcNow;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnStatusChanged(StatusChange change)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await LoadFromDatabaseAsync();
+            StateHasChanged();
+        });
+    }
+
+    private static string FormatDuration(TimeSpan t) =>
+        t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes}m {t.Seconds}s" : $"{t.Seconds}s";
+
+    public void Dispose()
+    {
+        Live.ReadingsUpdated -= OnReadingsUpdated;
+        Live.StatusChanged -= OnStatusChanged;
+    }
+
+    private record MachineRow(string Code, string Name, MachineStatus Status);
+    private record DowntimeRow(string MachineCode, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, string? Reason);
 }

@@ -1,0 +1,18 @@
+.machine-card { background: #fff; border: 1px solid #d9dee5; border-left: 6px solid #9aa5b1; border-radius: 8px; padding: 1rem; }
+.status-running { border-left-color: #2e7d32; }
+.status-down { border-left-color: #c62828; background: #fff5f5; }
+
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .5rem; }
+.code { font-weight: 700; font-size: 1.1rem; }
+.name { color: #5f6b7a; font-size: .85rem; }
+
+.badge { font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; background: #e3e7ec; color: #333; }
+.status-running .badge { background: #e6f4ea; color: #2e7d32; }
+.status-down .badge { background: #c62828; color: #fff; }
+
+.metric { margin-top: .6rem; }
+.metric-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #5f6b7a; }
+.metric-value { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.unit { font-size: .8rem; color: #5f6b7a; }
+.status-down .metric { opacity: .4; }   /* dim stale values while down */
+.no-data { color: #5f6b7a; font-style: italic; }

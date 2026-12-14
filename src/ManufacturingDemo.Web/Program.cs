@@ -18,6 +18,8 @@ builder.Services.AddScoped<TelemetryIngestionService>();
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+builder.Services.AddSingleton<LiveDataService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

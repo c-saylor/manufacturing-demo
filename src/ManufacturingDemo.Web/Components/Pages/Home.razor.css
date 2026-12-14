@@ -1,0 +1,5 @@
+.subtitle { color: #5f6b7a; margin-top: -.5rem; }
+.machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.downtime { width: 100%; border-collapse: collapse; background: #fff; }
+.downtime th, .downtime td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #e3e7ec; }
+.downtime tr.open td { color: #c62828; font-weight: 600; }

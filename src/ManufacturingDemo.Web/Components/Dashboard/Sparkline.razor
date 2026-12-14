@@ -1,0 +1,29 @@
+<svg class="sparkline" viewBox="0 0 @Width @Height" preserveAspectRatio="none">
+    @if (Values.Length > 1)
+    {
+        <polyline points="@BuildPoints()" />
+    }
+</svg>
+
+@code {
+        [Parameter] public double[] Values { get; set; } = [];
+
+    private const int Width = 200;
+    private const int Height = 40;
+    private const int Padding = 3;
+
+    private string BuildPoints()
+    {
+        var min = Values.Min();
+        var max = Values.Max();
+        var range = max - min == 0 ? 1 : max - min;
+        var step = (double)Width / (Values.Length - 1);
+
+        return string.Join(" ", Values.Select((v, i) =>
+        {
+          var x = i * step;
+          var y = Padding + (Height - 2 * Padding) * (1 - (v - min) / range);
+          return FormattableString.Invariant($"{x:F1},{y:F1}");  
+        }));
+    }
+}

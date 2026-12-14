@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ManufacturingDemo.Web.Services;
 
-public class TelemetryIngestionService(IDbContextFactory<ManufacturingDbContext> dbFactory)
+public class TelemetryIngestionService(IDbContextFactory<ManufacturingDbContext> dbFactory, LiveDataService live)
 {
     public async Task<IngestResult> IngestReadingsAsync(IReadOnlyList<TelemetryReading> readings)
     {
@@ -30,6 +30,7 @@ public class TelemetryIngestionService(IDbContextFactory<ManufacturingDbContext>
         }));
 
         await db.SaveChangesAsync();
+        live.PublishReadings(readings);
         return IngestResult.Ok(readings.Count);
     }
 
@@ -70,6 +71,7 @@ public class TelemetryIngestionService(IDbContextFactory<ManufacturingDbContext>
 
         machine.Status = change.Status;
         await db.SaveChangesAsync(); // status + downtime saved together, or not at all
+        live.PublishStatus(change);
         return IngestResult.Ok(1);
     }
 }
