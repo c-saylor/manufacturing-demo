@@ -9,7 +9,7 @@ RUN dotnet restore src/ManufacturingDemo.Web/ManufacturingDemo.Web.csproj
 
 # Now copy the source and publish
 COPY src/ src/
-RUN dotnet publish src/ManufacturingDemo.Web/ManufacturingDemo.Web.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/ManufacturingDemo.Web/ManufacturingDemo.Web.csproj -c Release -o /app
 
 # ---- Runtime stage: small image, no SDK ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
