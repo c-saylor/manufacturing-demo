@@ -12,7 +12,28 @@ pushes live updates to a Blazor dashboard.
 - xUnit
 
 ## Architecture
-<!-- diagram goes here once phase 1 works -->
+```mermaid
+flowchart LR
+    SIM["Equipment Simulator<br/>.NET Worker Service"]
+
+    subgraph web["Web app (ASP.NET Core)"]
+        API["REST API<br/>/api/telemetry, /api/status"]
+        SVC["Ingestion Service<br/>downtime tracking"]
+        LIVE["LiveDataService<br/>in-memory pub/sub"]
+        UI["Blazor Server dashboard"]
+    end
+
+    DB[("PostgreSQL<br/>via EF Core")]
+    USERS["Browsers"]
+
+    SIM -->|"HTTP POST (JSON)"| API
+    API --> SVC
+    SVC -->|SaveChanges| DB
+    SVC -->|publish| LIVE
+    LIVE -->|events| UI
+    UI -->|initial load| DB
+    UI <-->|"SignalR (Blazor circuit)"| USERS
+```
 
 ## Running locally
 Requires Docker Desktop.
