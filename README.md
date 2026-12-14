@@ -1,4 +1,5 @@
 # Manufacturing Demo
+![build](https://github.com/YOUR-USERNAME/manufacturing-demo/actions/workflows/build.yml/badge.svg)
 
 A small manufacturing information system for a simulated fiberglass production line.
 Simulated equipment streams telemetry to a .NET API, which stores it in SQL and
